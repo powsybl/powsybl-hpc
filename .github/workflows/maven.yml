@@ -36,4 +36,4 @@ jobs:
       pull-requests: write
     steps:
       - name: Build docs in strict mode
-        uses: powsybl/github-ci/powsybl-docs-check@8d0993256e65755de83d50f36c6f17f4d7826406
+        uses: powsybl/github-ci/powsybl-docs-check@1baeb497fe3225199363d51e0386752cef800a41
