@@ -14,5 +14,4 @@ hidden: true
 ---
 
 how-to/index.md
-how-to/test.md: WARNING: document not exist #TODO to remove after test
 ```
