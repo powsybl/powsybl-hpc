@@ -27,3 +27,13 @@ jobs:
         with:
           sonar_token: ${{ secrets.SONAR_TOKEN }}
           sonar_projectKey: 'com.powsybl:powsybl-hpc'
+
+  docs:
+    name: Docs validation
+    if: github.event.pull_request.head.repo.fork == false
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Build docs in strict mode
+        uses: powsybl/github-ci/powsybl-docs-check@1baeb497fe3225199363d51e0386752cef800a41
