@@ -9,6 +9,8 @@ package com.powsybl.computation.slurm;
 
 import com.google.common.jimfs.Configuration;
 import com.google.common.jimfs.Jimfs;
+import com.pastdev.jsch.DefaultSessionFactory;
+import com.pastdev.jsch.SessionFactory;
 import com.powsybl.commons.PowsyblException;
 import com.powsybl.computation.AbstractExecutionHandler;
 import com.powsybl.computation.CommandExecution;
@@ -18,6 +20,7 @@ import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.MockedConstruction;
 
 import java.io.IOException;
 import java.nio.file.FileSystem;
@@ -34,6 +37,8 @@ import static com.powsybl.computation.slurm.CommandResultTestFactory.simpleOutpu
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockConstruction;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
@@ -110,6 +115,27 @@ class SlurmComputationManagerTest {
         Assertions.assertThatThrownBy(() -> new SlurmComputationManager(config, executorService, runner, fileSystem, localDir))
                 .isInstanceOf(SlurmException.class)
                 .hasMessage("Slurm is not installed. 'squeue --help' failed with code 42");
+    }
+
+    @Test
+    void testSshSessionFactoryStrictHostKeyCheckingEnabled() {
+        // Given
+        SlurmComputationConfig.SshConfig sshConfig = mock(SlurmComputationConfig.SshConfig.class);
+        when(sshConfig.getUsername()).thenReturn("user");
+        when(sshConfig.getHostname()).thenReturn("host");
+        when(sshConfig.getPort()).thenReturn(22);
+        when(sshConfig.getPassword()).thenReturn("password");
+        when(sshConfig.getStrictHostKeyChecking()).thenReturn("yes");
+
+        try (MockedConstruction<DefaultSessionFactory> constructionMock = mockConstruction(DefaultSessionFactory.class)) {
+            // When
+            SessionFactory sessionFactory = SlurmComputationManager.createSshSessionFactory(sshConfig);
+            // Then
+            assertEquals(1, constructionMock.constructed().size());
+            DefaultSessionFactory constructed = constructionMock.constructed().getFirst();
+            assertSame(constructed, sessionFactory);
+            verify(constructed).setConfig("StrictHostKeyChecking", "yes");
+        }
     }
 
     @BeforeEach

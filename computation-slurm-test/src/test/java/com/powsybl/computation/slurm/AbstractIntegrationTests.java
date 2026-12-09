@@ -57,7 +57,7 @@ public abstract class AbstractIntegrationTests {
     }
 
     private static SlurmComputationConfig.SshConfig generateSsh(ModuleConfig config) {
-        return new SlurmComputationConfig.SshConfig(config.getStringProperty("hostname"), 22, config.getStringProperty("username"), config.getStringProperty("password"), 10, 5);
+        return new SlurmComputationConfig.SshConfig(config.getStringProperty("hostname"), 22, config.getStringProperty("username"), config.getStringProperty("password"), 10, 5, false);
     }
 
     private static SlurmComputationConfig batchConfig(ModuleConfig config) {

@@ -62,6 +62,7 @@ These parameters are only used when `remote` is `true`.
 | `remote-dir` | String | *Required* | Working directory path on the remote Slurm infrastructure where files are copied during job execution. |
 | `max-ssh-connection` | Integer | `10` | Maximum number of pooled concurrent SSH sessions. |
 | `max-retry` | Integer | `5` | Maximum number of retry attempts when job submission fails. |
+| `strict-host-key-checking` | Boolean | `true` | Enforces verification of remote host keys against `$HOME/.ssh/known_hosts` to prevent Man-in-the-Middle attack. See [StrictHostKeyChecking](https://man.openbsd.org/ssh_config#StrictHostKeyChecking). To populate `$HOME/.ssh/known_hosts`, you can use a command like `ssh-keyscan -p 22 -H slurm.example.com >> ~/.ssh/known_hosts` |
 
 ---
 
@@ -96,7 +97,8 @@ slurm-computation-manager:
   password: "cluster-password" 
   remote-dir: "/shared/slurm/work"
   max-ssh-connection: 10          
-  max-retry: 5                    
+  max-retry: 5
+  strict-host-key-checking: true
 ```
 
 Example for a local Slurm:
@@ -107,8 +109,8 @@ slurm-computation-manager:
 
   # Shared parameters
   local-dir: "/local/dir"
-  polling-time: 10                 
-  scontrol-time: 240               
+  polling-time: 10
+  scontrol-time: 240
   job-array: true
 
   # Local mode parameters (Required when remote: false)
