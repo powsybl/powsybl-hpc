@@ -31,6 +31,7 @@ public class SlurmComputationConfig {
     private static final int DEFAULT_PORT = 22;
     private static final boolean DEFAULT_REMOTE = true;
     private static final boolean DEFAULT_JOB_ARRAY = true;
+    private static final boolean DEFAULT_STRICT_HOST_KEY_CHECKING = true;
 
     private final String workingDir;
     private final Path localDir;
@@ -49,14 +50,16 @@ public class SlurmComputationConfig {
         private final int port;
         private final String username;
         private final String password;
+        private final String strictHostKeyChecking;
 
-        public SshConfig(String hostname, int port, String username, String password, int maxSshConnection, int maxRetry) {
+        public SshConfig(String hostname, int port, String username, String password, int maxSshConnection, int maxRetry, boolean strictHostKeyChecking) {
             this.hostname = requireNonNull(hostname);
             this.port = port;
             this.username = requireNonNull(username);
             this.password = requireNonNull(password);
             this.maxSshConnection = maxSshConnection;
             this.maxRetry = maxRetry;
+            this.strictHostKeyChecking = strictHostKeyChecking ? "yes" : "no";
         }
 
         int getMaxSshConnection() {
@@ -81,6 +84,10 @@ public class SlurmComputationConfig {
 
         String getPassword() {
             return password;
+        }
+
+        String getStrictHostKeyChecking() {
+            return strictHostKeyChecking;
         }
     }
 
@@ -134,7 +141,8 @@ public class SlurmComputationConfig {
             String password = config.getStringProperty("password");
             int maxSshConnection = config.getIntProperty("max-ssh-connection", DEFAULT_MAX_SSH_CONNECTION);
             int maxRetry = config.getIntProperty("max-retry", DEFAULT_MAX_RETRY);
-            SshConfig sshConfig = new SshConfig(host, port, userName, password, maxSshConnection, maxRetry);
+            boolean strictHostKeyChecking = config.getBooleanProperty("strict-host-key-checking", DEFAULT_STRICT_HOST_KEY_CHECKING);
+            SshConfig sshConfig = new SshConfig(host, port, userName, password, maxSshConnection, maxRetry, strictHostKeyChecking);
 
             return new SlurmComputationConfig(sshConfig, workingDir, localDir, pollingInSecond, scontrolInSecond, arrayJob);
         } else {
