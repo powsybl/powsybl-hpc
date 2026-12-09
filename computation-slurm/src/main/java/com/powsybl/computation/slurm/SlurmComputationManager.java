@@ -137,9 +137,9 @@ public class SlurmComputationManager implements ComputationManager {
         }
     }
 
-    private static SessionFactory createSshSessionFactory(SlurmComputationConfig.SshConfig sshConfig) {
+    static SessionFactory createSshSessionFactory(SlurmComputationConfig.SshConfig sshConfig) {
         DefaultSessionFactory sessionFactory = new DefaultSessionFactory(sshConfig.getUsername(), sshConfig.getHostname(), sshConfig.getPort());
-        sessionFactory.setConfig("StrictHostKeyChecking", "no");
+        sessionFactory.setConfig("StrictHostKeyChecking", sshConfig.getStrictHostKeyChecking());
         sessionFactory.setConfig("PreferredAuthentications", "password");
         sessionFactory.setPassword(sshConfig.getPassword());
         return sessionFactory;

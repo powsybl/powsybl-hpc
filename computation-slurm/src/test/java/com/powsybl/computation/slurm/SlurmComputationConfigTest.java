@@ -20,6 +20,7 @@ import org.junit.jupiter.api.Test;
 import java.io.IOException;
 import java.nio.file.FileSystem;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
@@ -38,7 +39,17 @@ class SlurmComputationConfigTest {
     private static final int MAX_RETRY = 10;
     private static final int POLLING_INTERVAL = 30;
     private static final int SCONTROL_INTERVAL = 15;
+    private static final String STRICT_HOST_KEY_CHECKING = "no";
     private static final boolean JOB_ARRAY = false;
+    // Default expected configuration values
+    public static final int DEFAULT_POLLING_INTERVAL = 10;
+    public static final int DEFAULT_SCONTROL_INTERVAL = 4 * 60;
+    public static final int DEFAULT_SSH_PORT = 22;
+    public static final int DEFAULT_MAX_SSH_CONNECTION = 10;
+    public static final int DEFAULT_MAX_RETRY = 5;
+    public static final String DEFAULT_STRICT_HOST_KEY_CHECKING = "yes";
+    public static final boolean DEFAULT_REMOTE = true;
+    public static final boolean DEFAULT_JOB_ARRAY = true;
 
     private FileSystem fileSystem;
 
@@ -65,6 +76,7 @@ class SlurmComputationConfigTest {
         moduleConfig.setStringProperty("local-dir", LOCAL_DIR);
         moduleConfig.setStringProperty("max-ssh-connection", Integer.toString(MAX_SSH_CONNECTION));
         moduleConfig.setStringProperty("max-retry", Integer.toString(MAX_RETRY));
+        moduleConfig.setStringProperty("strict-host-key-checking", STRICT_HOST_KEY_CHECKING);
 
         // Local configuration
         moduleConfig.setStringProperty("working-dir", WORKING_DIR);
@@ -105,12 +117,42 @@ class SlurmComputationConfigTest {
         assertEquals(PASSWORD, sshConfig.getPassword());
         assertEquals(MAX_SSH_CONNECTION, sshConfig.getMaxSshConnection());
         assertEquals(MAX_RETRY, sshConfig.getMaxRetry());
+        assertEquals(STRICT_HOST_KEY_CHECKING, sshConfig.getStrictHostKeyChecking());
 
         assertEquals(LOCAL_DIR, config.getLocalDir().toString());
         assertEquals(REMOTE_DIR, config.getWorkingDir());
         assertEquals(POLLING_INTERVAL, config.getPollingInterval());
         assertEquals(SCONTROL_INTERVAL, config.getScontrolInterval());
         assertEquals(JOB_ARRAY, config.isJobArray());
+    }
+
+    @Test
+    void testDefaultValues() {
+        // Given : ModuleConfig with all optional properties not set
+        moduleConfig.setStringProperty("remote", null);
+        moduleConfig.setStringProperty("polling-time", null);
+        moduleConfig.setStringProperty("scontrol-time", null);
+        moduleConfig.setStringProperty("job-array", null);
+        // Remote configuration
+        moduleConfig.setStringProperty("port", null);
+        moduleConfig.setStringProperty("max-ssh-connection", null);
+        moduleConfig.setStringProperty("max-retry", null);
+        moduleConfig.setStringProperty("strict-host-key-checking", null);
+
+        // When
+        SlurmComputationConfig config = SlurmComputationConfig.load(platformConfig);
+
+        // Then : properties not set are translated to default values in SlurmComputationConfig
+        assertEquals(DEFAULT_REMOTE, config.isRemote());
+        assertEquals(DEFAULT_POLLING_INTERVAL, config.getPollingInterval());
+        assertEquals(DEFAULT_SCONTROL_INTERVAL, config.getScontrolInterval());
+        assertEquals(DEFAULT_JOB_ARRAY, config.isJobArray());
+        SlurmComputationConfig.SshConfig sshConfig = config.getSshConfig();
+        assertThat(sshConfig).isNotNull();
+        assertEquals(DEFAULT_SSH_PORT, sshConfig.getPort());
+        assertEquals(DEFAULT_MAX_SSH_CONNECTION, sshConfig.getMaxSshConnection());
+        assertEquals(DEFAULT_MAX_RETRY, sshConfig.getMaxRetry());
+        assertEquals(DEFAULT_STRICT_HOST_KEY_CHECKING, sshConfig.getStrictHostKeyChecking());
     }
 
     @Test

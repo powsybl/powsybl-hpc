@@ -30,7 +30,7 @@ class ConcurrentSshCommandRunnerTest {
 
     @Test
     void test() throws IOException, JSchException {
-        SlurmComputationConfig.SshConfig sshConfig = new SlurmComputationConfig.SshConfig("localhost", 12345, "username", "password", 3, 5);
+        SlurmComputationConfig.SshConfig sshConfig = new SlurmComputationConfig.SshConfig("localhost", 12345, "username", "password", 3, 5, false);
         SessionFactory sessionFactory = mock(DefaultSessionFactory.class);
         Session session = mock(Session.class);
         when(sessionFactory.newSession()).thenReturn(session);
@@ -53,7 +53,7 @@ class ConcurrentSshCommandRunnerTest {
 
     @Test
     void testException() throws JSchException, IOException {
-        SlurmComputationConfig.SshConfig sshConfig = new SlurmComputationConfig.SshConfig("localhost", 12345, "username", "password", 3, 5);
+        SlurmComputationConfig.SshConfig sshConfig = new SlurmComputationConfig.SshConfig("localhost", 12345, "username", "password", 3, 5, false);
         SessionFactory sessionFactory = mock(DefaultSessionFactory.class);
         Session session = mock(Session.class);
         when(sessionFactory.newSession()).thenReturn(session);
